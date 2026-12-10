@@ -1,0 +1,20 @@
+pdfSE — лицензия
+================
+
+Код приложения (каталог src/): GPL-3.0-or-later.
+
+    GNU General Public License v3.0 или более поздняя версия.
+    Полный текст: https://www.gnu.org/licenses/gpl-3.0.txt
+
+Зависимости распространяются под собственными лицензиями; ключевые:
+
+  * PySide6 / Qt (PySide6-Essentials) — LGPL-3.0-only:
+    https://www.gnu.org/licenses/lgpl-3.0.txt
+  * PyMuPDF (fitz) — AGPL-3.0 (используется как бинарное колесо):
+    https://www.agpl.com/
+  * pypdf, Pillow, pillow-heif и остальные — см. метаданные пакетов
+    в packaging/wheelhouse/ (MIT/BSD/HDF и т.п.).
+
+Сборка RPM не перелицензирует зависимости: каждая остаётся под своей
+лицензией; требование совместимости (GPL-3.0-or-later AND LGPL-3.0-only)
+выполняется за счёт динамического связывания и отдельной поставки.

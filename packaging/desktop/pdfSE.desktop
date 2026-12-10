@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=pdfSE
+GenericName=PDF Editor
+Comment=PDF-редактор
+Exec=pdfSE %F
+Icon=pdfSE
+Terminal=false
+Categories=Office;VectorGraphics;
+StartupNotify=true
+MimeType=application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/x-msword;application/vnd.oasis.opendocument.text;application/msword;text/plain;text/html
