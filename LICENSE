@@ -11,7 +11,7 @@ pdfSE — лицензия
   * PySide6 / Qt (PySide6-Essentials) — LGPL-3.0-only:
     https://www.gnu.org/licenses/lgpl-3.0.txt
   * PyMuPDF (fitz) — AGPL-3.0 (используется как бинарное колесо):
-    https://www.agpl.com/
+    https://www.gnu.org/licenses/agpl-3.0.txt
   * pypdf, Pillow, pillow-heif и остальные — см. метаданные пакетов
     в packaging/wheelhouse/ (MIT/BSD/HDF и т.п.).
 
