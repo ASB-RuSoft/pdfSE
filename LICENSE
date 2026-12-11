@@ -10,11 +10,23 @@ pdfSE — лицензия
 
   * PySide6 / Qt (PySide6-Essentials) — LGPL-3.0-only:
     https://www.gnu.org/licenses/lgpl-3.0.txt
-  * PyMuPDF (fitz) — AGPL-3.0 (используется как бинарное колесо):
-    https://www.gnu.org/licenses/agpl-3.0.txt
-  * pypdf, Pillow, pillow-heif и остальные — см. метаданные пакетов
-    в packaging/wheelhouse/ (MIT/BSD/HDF и т.п.).
 
-Сборка RPM не перелицензирует зависимости: каждая остаётся под своей
-лицензией; требование совместимости (GPL-3.0-or-later AND LGPL-3.0-only)
-выполняется за счёт динамического связывания и отдельной поставки.
+  * PyMuPDF (fitz) — AGPL-3.0:
+    https://www.gnu.org/licenses/agpl-3.0.txt
+
+  * pypdf (BSD-3-Clause), Pillow (MIT-CMU), pillow-heif
+    (MIT) и остальные — точные выражения лицензий приведены
+    в метаданных пакетов; полный список сгенерирован из
+    packaging/wheelhouse/ (см. файл THIRD-PARTY-LICENSES).
+
+Сборка RPM не перелицензирует зависимости: каждый компонент
+остаётся под своей лицензией. Совместимость обеспечивается
+следующим образом:
+
+  - LGPL-компоненты (PySide6) связываются динамически и
+    поставляются отдельными пакетами, что соответствует
+    условиям LGPL-3.0;
+
+  - PyMuPDF объединяется с приложением под GPL-3.0-or-later
+    в соответствии с §13 AGPL-3.0: объединённое произведение
+    остаётся под GPL-3.0-or-later, а часть PyMuPDF — под AGPL-3.0.
