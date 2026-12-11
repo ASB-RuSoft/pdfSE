@@ -1,0 +1,106 @@
+name: Release pdfSE RPM
+
+# Сборка RPM и публикация GitHub Release:
+#   - автоматически при пуше тега v* (git tag v0.2.98 && git push origin v0.2.98)
+#   - вручную: Actions -> "Release pdfSE RPM" -> Run workflow (собирает main
+#     по состоянию spec; релиз/ассет обновляются для версии из spec)
+# Требование к тегу: Version в packaging/pdfSE.spec должен совпадать с тегом.
+# Wheelhouse лежит в git (packaging/wheelhouse/) — сборка полностью офлайн,
+# из сети скачивается только образ CentOS Stream 9.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare build script
+        run: |
+          cat > ci-build.sh <<'EOS'
+          #!/bin/bash
+          # Полная сборка RPM pdfSE в CentOS Stream 9 (glibc 2.34 = AlterOS 9,
+          # системный python3 = 3.9, как требует packaging/pdfSE.spec).
+          # Wheelhouse приходит из checkout репозитория — сборка офлайн.
+          set -euxo pipefail
+
+          dnf -y install rpm-build make git python3 python3-pip \
+            tar gzip xz bzip2 cpio patch diffutils file which findutils grep sed
+
+          # git archive (make sdist) внутри контейнера: workspace смонтирован в /io
+          git config --global --add safe.directory /io
+
+          python3 --version
+          rpm --version
+
+          make build-rpm
+
+          mkdir -p /io/out
+          cp -v /root/rpmbuild/RPMS/x86_64/pdfSE-*.rpm /io/out/
+          ls -lh /io/out/
+          EOS
+          chmod +x ci-build.sh
+
+      - name: Build RPM (CentOS Stream 9 container)
+        run: |
+          docker pull quay.io/centos/centos:stream9
+          docker run --rm -v "$PWD:/io" -w /io \
+            quay.io/centos/centos:stream9 bash /io/ci-build.sh
+
+      - name: Create or update GitHub Release with RPM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Тег и версия берутся из spec — работает и для триггера по тегу,
+          # и для ручного workflow_dispatch
+          VERSION="$(grep -m1 '^Version:' packaging/pdfSE.spec | awk '{print $2}')"
+          RELEASE_N="$(grep -m1 '^Release:' packaging/pdfSE.spec | awk '{print $2}')"
+          TAG="v${VERSION}"
+          case "${GITHUB_REF_NAME}" in
+            v*) if [ "${GITHUB_REF_NAME}" != "${TAG}" ]; then
+                  echo "::error::тег ${GITHUB_REF_NAME} не совпадает с Version в spec (v${VERSION})"
+                  exit 1
+                fi ;;
+          esac
+          NEW_RPM="$(find out -name '*.rpm' | head -n1)"
+          NEW_NAME="$(basename "$NEW_RPM")"
+
+          # Заметки релиза — из %changelog spec для этой версии-релиза
+          awk -v vr="${VERSION}-${RELEASE_N}" '
+            /^[*][ ]/ { infound = (match($0, "- " vr "$") > 0); next }
+            infound { print }
+          ' packaging/pdfSE.spec > release-notes.md || true
+          if [ ! -s release-notes.md ]; then
+            echo "Релиз pdfSE ${VERSION}-${RELEASE_N} для AlterOS 9 (x86_64)." > release-notes.md
+          fi
+          {
+            echo ""
+            echo "## Установка"
+            echo ""
+            echo '```sh'
+            echo "dnf install ./${NEW_NAME}"
+            echo '```'
+            echo ""
+            echo '`ffmpeg` подтянется автоматически; `tesseract` (OCR) — рекомендация, dnf поставит сам.'
+          } >> release-notes.md
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$NEW_RPM" --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" "$NEW_RPM" \
+              --target "$GITHUB_SHA" \
+              --title "pdfSE $VERSION" \
+              --notes-file release-notes.md
+          fi
