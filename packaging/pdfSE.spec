@@ -7,11 +7,11 @@ Version:        0.2.97
 # Release растёт при пересборке той же версии (например, поправка в самом RPM);
 # Version — при новых фиксах/функциях. ПЕРЕД make build-rpm версию коммитить:
 # sdist строится из git archive HEAD.
-Release:        1
+Release:        2
 Summary:        Local PDF editor: merge, filters, B/W, HEIC/HEIF
 Summary(ru_RU):  Локальный PDF-редактор: склейка, фильтры, ЧБ, HEIC/HEIF
 License:        GPL-3.0-or-later AND LGPL-3.0-only
-URL:            https://github.com/OWNER/pdfSE
+URL:            https://github.com/ASB-RuSoft/pdfSE
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  python3
 # ffmpeg — обязательная зависимость (съёмка с V4L2-камеры): dnf ставит его вместе
@@ -194,7 +194,7 @@ done
 # даёт rpmlint postin-without-ldconfig (ошибки).
 
 %files
-%license LICENSE
+%license LICENSE licenses/gpl-3.0.txt licenses/lgpl-3.0.txt
 # сам каталог /opt/pdfSE в пакете — иначе после rpm -e остаётся пустая «сирота»
 %dir %{appdir}
 %{appdir}/*
@@ -203,6 +203,10 @@ done
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Fri Dec 11 2026 pdfSE maintainer <maintainer@localhost> - 0.2.97-2
+- Пересборка той же версии: исправлен URL в метаданных RPM на
+  https://github.com/ASB-RuSoft/pdfSE (был плейсхолдер OWNER).
+- В пакет добавлены полные тексты лицензий GPL-3.0 и LGPL-3.0 (licenses/).
 * Thu Dec 10 2026 pdfSE maintainer <maintainer@localhost> - 0.2.97-1
 - Локальный PDF-редактор для AlterOS (RPM, PySide6, Python 3.9): склейка,
   поворот, порядок и удаление страниц, выборка диапазона; фильтры (ЧБ,

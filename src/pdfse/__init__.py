@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 __version__ = "0.2.97"
-__release__ = "1"
+__release__ = "2"
 
 
 def full_version() -> str:
